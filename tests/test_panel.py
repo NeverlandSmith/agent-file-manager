@@ -133,6 +133,15 @@ class PanelTests(unittest.TestCase):
             panel.save(state)
         self.assertFalse(list(self.desktop.iterdir()))
 
+    def test_loopback_startup_never_waits_for_name_resolution(self):
+        with patch("socket.getfqdn", side_effect=AssertionError("reverse lookup during startup")):
+            with LocalServer(self.panel) as server:
+                host, port = server.socket.getsockname()[:2]
+                self.assertEqual(host, "127.0.0.1")
+                self.assertGreater(port, 0)
+                self.assertEqual((server.server_name, server.server_port), (host, port))
+                self.assertEqual(server.host, f"{host}:{port}")
+
     def test_real_http_session_checks_origin_host_and_key(self):
         with LocalServer(self.panel) as server:
             thread = threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True)

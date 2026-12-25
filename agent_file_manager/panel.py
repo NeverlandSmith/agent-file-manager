@@ -14,6 +14,7 @@ from contextlib import nullcontext
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 
 from . import __version__
 from .archive import apply, preview
@@ -208,10 +209,16 @@ class LocalServer(ThreadingHTTPServer):
     # Do not tear down an in-progress file operation on exit.
     daemon_threads = False
 
+    def server_bind(self):
+        # HTTPServer normally performs a blocking reverse lookup. The panel
+        # only advertises its numeric loopback address, even when offline.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
     def __init__(self, panel):
         super().__init__(("127.0.0.1", 0), Handler)
         self.panel = panel
-        self.host = "127.0.0.1:" + str(self.server_port)
+        self.host = f"{self.server_name}:{self.server_port}"
         self.key = secrets.token_urlsafe(32)
         self.touched = time.monotonic()
         self.lock = threading.Lock()
