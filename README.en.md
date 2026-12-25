@@ -1,24 +1,59 @@
 # Agent File Manager
 
-[简体中文](README.md) · [Sample configuration](examples/config.example.json) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+**Send your AI one link to organize Downloads by project on your Mac.**
 
-Organize downloaded models, drawings and documents by project on macOS. Keep the old filenames as links to the same original. Undo a batch if you change your mind.
+[简体中文](README.md) · [v0.2.0 release](https://github.com/NeverlandSmith/agent-file-manager/releases/tag/v0.2.0) · [Skill instructions](SKILL.md) · [Privacy](SECURITY.md)
 
-**macOS · Python 3.9+ · Standard library only · Local file operations · v0.2.0 preview**
+## Start with a link
 
-## Ask your assistant to organize Downloads
+Paste this URL into an assistant that can open GitHub, access files on your Mac and run Python 3.9 or later. The assistant can fetch the tools and infer your projects without a manual installation or a rule form.
 
-Open the extracted folder in an assistant that can access your Mac and run Python. Give it the whole folder and this request.
+```text
+https://github.com/NeverlandSmith/agent-file-manager
+```
 
-> Read SKILL.md and organize my Downloads by project. Use my own project names, archive under Documents in dated topic folders, check for identical files even if renamed, and keep links with the original names. Go ahead with clear matches and leave uncertain files in place.
+With just the link, the assistant should offer a preview or an actual cleanup. To include your instructions in the same message, copy this request.
 
-For a read-only review, say “Preview only. Do not move anything.” To undo, give the assistant the batch ID from its report and ask it to check and undo that batch.
+> Use https://github.com/NeverlandSmith/agent-file-manager to organize my Downloads by project. Archive clear matches under Documents, check for identical files even if renamed, and keep the original names as shortcuts. Leave uncertain files in place and tell me how to undo the batch.
 
-The [skill](SKILL.md) guides the assistant through project identification, a reviewed local plan, execution and verification. It can work without a saved rule list. The assistant can use authorized context, while the local tool compares bytes and creates reversible links. It processes standalone files at the top level of Downloads. Copies in recovery still take up space. Your assistant’s data handling policy applies to names, paths and any project context it sees.
+| Goal | What to say |
+| --- | --- |
+| Review first | Preview the destinations without moving anything. |
+| Add context | North Shore is the Ocean project. These drawings belong in mechanical design. |
+| Undo | Check and undo the last batch. |
+| Run daily | Organize new files every evening at six and flag anything uncertain. |
 
-Reading the instructions alone does not start a job. Daily AI review requires a scheduling-capable assistant and your permission. Avoid running two organizers on the same folder.
+Daily runs need a scheduling-capable assistant with access to the same Mac. Avoid duplicate jobs on one folder. A web-only chatbot can explain this project but cannot manage your local files.
+
+## What changes
+
+Two Downloads entries such as `Ocean housing.step` and `attachment.bin` can point to a single file after the tool verifies that their contents and project match.
+
+```text
+Documents / Agent File Manager / 01 Ocean / 02 Mechanical design / 261224 Housing / Ocean housing.step
+```
+
+- The assistant reuses project names, categories and authorized delivery records. New projects can start from clear evidence in filenames. The default fourth level is a six-digit date and a short topic.
+- The tool checks size, SHA-256 and bytes. Conflicting project matches stay put. A filename containing “final” alone cannot retire a different revision.
+- Links open the original for editing. Recovery copies still occupy disk space. Keep the batch ID for undo and maintain independent backups.
+
+By default only standalone files at the top level of Downloads are eligible. Subfolders, packages, busy files and files written in the last 180 seconds are skipped. File operations run locally. Your assistant's privacy settings apply to names, paths and any project information it can see.
+
+## Startup steps for the assistant
+
+1. If given only a link, briefly explain the tool and ask whether to preview or organize clear matches. A link alone does not authorize access to personal files, execution of downloaded code or a scheduled job. Follow any scope already provided without asking again.
+2. Confirm access to the user's own Mac and Python 3.9+. Fetch the [v0.2.0 skill ZIP](https://github.com/NeverlandSmith/agent-file-manager/releases/download/v0.2.0/agent-file-manager-skill.zip) and verify it against [SHA256SUMS](https://github.com/NeverlandSmith/agent-file-manager/releases/download/v0.2.0/SHA256SUMS) and the digest below. Stop on a mismatch. Extract into a separate working directory outside the incoming, archive and recovery folders. An existing trusted copy of the [v0.2.0 source](https://github.com/NeverlandSmith/agent-file-manager/tree/v0.2.0) also works.
+3. Read [SKILL.md](https://github.com/NeverlandSmith/agent-file-manager/blob/v0.2.0/SKILL.md) from the package. Check paths with `scope`, preview with `plan`, and supply your per-file decisions. Stop at preview for read-only requests. For authorized changes, apply the reviewed plan, verify links and undo readiness, then report the batch ID. Installation and scheduling are opt-in.
+4. If release downloads are unavailable, use the same repository's `v0.2.0` source tag. If local access is missing, explain the limitation. Do not use a cloud sandbox as the user's Mac or request an upload of their Downloads folder.
+
+SHA-256 for `agent-file-manager-skill.zip`
+
+```text
+ab86a5d9654ad162855e468845ab07f4d5a159a03634a79ed1a721ed8f626743
+```
 
 ## Optional local panel in the full source distribution
+
 
 ![Local settings, editable project rules and folder preview](docs/panel.png)
 
@@ -33,6 +68,9 @@ You can pick Downloads, Desktop or another source. Each profile has one incoming
 The **磁盘空间** tab and `space` command report logical sizes. Only verified duplicate copies older than the retention period (30 days by default) qualify for manual transfer to Trash. Trashed files still consume space. Restore them to their exact paths before undo. Emptying Trash prevents a complete undo of the affected batch and may block earlier batches.
 
 The **每日任务** tab is opt-in after installation. Use `~/.local/bin/afm schedule-on --at 09:00` for preview-only scheduling. Disable with `~/.local/bin/afm schedule-off`. Explicit apply mode checks the approved policy and pauses on changes. It never cleans the recovery area. Avoid running two organizers on the same directory.
+
+<details>
+<summary>Optional demo and fixed-rule commands</summary>
 
 ## Try a disposable example
 
@@ -72,6 +110,8 @@ python3 -B -m agent_file_manager undo --batch 2026-12-25_103500_123456
 ```
 
 After an interruption, run `python3 -B -m agent_file_manager pending`. For each pending batch, use `recover-check --batch ID` with the original configuration. If the check passes, `recover --batch ID` rolls back an interrupted apply or completes an interrupted undo. Recheck with `pending`. Never discard the logs, even if a check fails. Power loss, media failure and cloud conflicts can require manual recovery.
+
+</details>
 
 ## What gets organized
 
