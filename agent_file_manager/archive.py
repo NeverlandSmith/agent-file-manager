@@ -75,10 +75,10 @@ def execute(cfg, tx, action, entries, rows):
     require(p.samefile(target) and digest(target) == sha, p)
 
 
-def _review(cfg):
+def _review(cfg, resolve_downloads=None):
     """Bind review to the policy, file identities, indexes and complete action list."""
     before = controls(cfg)
-    plan, rows, entries = make_plan(cfg)
+    plan, rows, entries = make_plan(cfg, resolve_downloads=resolve_downloads)
     require(before == controls(cfg), "预览期间索引已变更")
     state = [__version__, asdict(cfg), list(before.values()), list(entries.values()), plan]
     wire = json.dumps(state, sort_keys=True, separators=(",", ":"), default=str)
@@ -86,16 +86,18 @@ def _review(cfg):
     return plan, rows, entries, before
 
 
-def preview(cfg):
-    return _review(cfg)[0]
+def preview(cfg, *, resolve_downloads=None):
+    return _review(cfg, resolve_downloads)[0]
 
 
-def apply(cfg, *, plan_id):
+def apply(cfg, *, plan_id, resolve_downloads=None, require_clean=False):
     with exclusive(cfg.downloads):
         incomplete = pending(cfg)
         require(not incomplete, "请先检查未完成批次 " + str(incomplete))
-        plan, rows, entries, before = _review(cfg)
+        plan, rows, entries, before = _review(cfg, resolve_downloads)
         require(plan_id == plan["plan_id"], "计划编号不符，请重新预览并核对")
+        if require_clean and (plan["warnings"] or plan["broken_links"]):
+            raise ValueError("计划中有警告或失效链接，先核对再整理")
         if not plan["actions"]:
             return {**plan, "batch": None}
         ensure_dir(cfg.recovery)

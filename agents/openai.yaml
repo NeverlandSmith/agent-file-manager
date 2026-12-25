@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent 文件自动化管理"
+  short_description: "让 AI 识别你的项目，归档下载文件与数模，核验改名副本并保留快捷方式"
+  default_prompt: "使用 $agent-file-manager 按我的项目整理下载文件，按四级目录归档，去重并保留快捷方式，拿不准的留在原位。"

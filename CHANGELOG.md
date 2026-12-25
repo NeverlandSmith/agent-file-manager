@@ -2,12 +2,13 @@
 
 ## v0.2.0 · 待发布
 
+- 新增可单独分享的 Agent Skill。AI 可结合用户的项目资料为本轮文件分类，无需预先建立规则。改名副本可复用唯一、已核对的归属，冲突组保留原位。
 - 支持用户级离线安装、升级、检查、卸载和免安装的隔离演示。
 - 本地浏览器面板支持编辑规则、目录层级和日期格式，预览、执行并撤回整理。
 - 新增磁盘统计和恢复区保留期。仅手动确认后将核验通过的重复副本移入废纸篓。
 - 新增可选的本机每日任务。默认不启用，启用时默认只生成预览。
 
-This version adds an offline installer, a local settings panel, configurable folder layouts, disk usage and reviewed transfers to Trash. Scheduling is optional and defaults to preview mode.
+A standalone agent skill supports per-file project decisions and verified renamed duplicates. This version also adds an offline installer, a local settings panel, configurable folder layouts, disk usage and reviewed transfers to Trash. Scheduling is optional and defaults to preview mode.
 
 ## v0.1.0 · 首个正式版 · 2026-12-25
 

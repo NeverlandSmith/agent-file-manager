@@ -68,7 +68,7 @@ def owned_link(cfg, row, link):
     return False
 
 
-def make_plan(cfg):
+def make_plan(cfg, *, resolve_downloads=None):
     result = inspect(cfg)
     if result["issues"]:
         raise ValueError("扫描异常，暂停写入 " + str(result["issues"]))
@@ -143,11 +143,15 @@ def make_plan(cfg):
         if matches:
             keepers[sha] = (Path(matches[0][9]), Path(matches[0][9]), matches[0])
     downloads = {p: classify(cfg, p) for p, f in candidates.items() if f["scope"] == "downloads"}
+    inferred = set()
+    if resolve_downloads is not None:
+        # Resolve against this very scan, including the one repeated under the lock.
+        downloads, inferred = resolve_downloads(downloads, candidates, records, result)
     # Prefer a known project and the original photo over an unclassified copy.
 
     def preference(p):
         # Retain useful model extensions when a renamed binary is identical.
-        return kind(p) != "原图", downloads[p][0] is None, kind(p) != "数模", p
+        return kind(p) != "原图", downloads[p][0] is None, kind(p) != "数模", p in inferred, p
 
     for p in sorted(downloads, key=preference):
         f = candidates[p]

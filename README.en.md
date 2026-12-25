@@ -4,11 +4,23 @@
 
 Organize downloaded models, drawings and documents by project on macOS. Keep the old filenames as links to the same original. Undo a batch if you change your mind.
 
-**macOS · Python 3.9+ · Standard library only · Local execution · v0.2.0**
+**macOS · Python 3.9+ · Standard library only · Local file operations · v0.2.0 preview**
+
+## Ask your assistant to organize Downloads
+
+Open the extracted folder in an assistant that can access your Mac and run Python. Give it the whole folder and this request.
+
+> Read SKILL.md and organize my Downloads by project. Use my own project names, archive under Documents in dated topic folders, check for identical files even if renamed, and keep links with the original names. Go ahead with clear matches and leave uncertain files in place.
+
+For a read-only review, say “Preview only. Do not move anything.” To undo, give the assistant the batch ID from its report and ask it to check and undo that batch.
+
+The [skill](SKILL.md) guides the assistant through project identification, a reviewed local plan, execution and verification. It can work without a saved rule list. The assistant can use authorized context, while the local tool compares bytes and creates reversible links. It processes standalone files at the top level of Downloads. Copies in recovery still take up space. Your assistant’s data handling policy applies to names, paths and any project context it sees.
+
+Reading the instructions alone does not start a job. Daily AI review requires a scheduling-capable assistant and your permission. Avoid running two organizers on the same folder.
+
+## Optional local panel in the full source distribution
 
 ![Local settings, editable project rules and folder preview](docs/panel.png)
-
-## Start on a Mac
 
 Extract the complete project. The panel uses the system browser, a temporary loopback address and Chinese labels. It requires Python 3.9+ with no third-party packages.
 
@@ -68,6 +80,6 @@ After an interruption, run `python3 -B -m agent_file_manager pending`. For each 
 - Within a classification, candidates are checked by size, SHA-256 and byte comparison, regardless of filename or extension. The tool can reuse a previously indexed file or an identical file under a trusted `originals` directory. Cross-category matches require review.
 - Version numbers only suggest relationships. Retiring an older revision requires a configured project, category, exact older and final hashes, a reason and a uniquely verified final file. There is no CAD dependency analysis.
 - Nested download directories, incomplete or busy files, hard links and cloud placeholders are skipped. Do not organize live engineering dependencies. Moving an original breaks dependent links.
-- Use `scan`, `plan --json` and `apply --confirm ID --json` for scripting. No background job is installed. No AI account or network service is required. Cloud storage providers may sync directories you choose.
+- Use `scan`, `plan --json` and `apply --confirm ID --json` for scripting. No background job is installed. The fixed-rule CLI and panel can run offline without an AI account. Cloud storage providers may sync directories you choose.
 
 [MIT license](LICENSE) · [Reporting problems](SECURITY.md) · [Configuration notes in Chinese](docs/config.md)
