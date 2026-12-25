@@ -1,0 +1,23 @@
+{
+  "downloads": "~/Downloads",
+  "archive": "~/Documents/Agent File Manager",
+  "recovery": "~/Documents/Agent File Manager Recovery",
+  "archive_unmatched": false,
+  "originals": [],
+  "min_age": 180,
+  "rules": [
+    {
+      "pattern": "*海风*",
+      "project": "01 海风",
+      "category": "01 机械设计",
+      "topic": "海风样机总成与零件"
+    },
+    {
+      "pattern": "*萤火*",
+      "project": "02 萤火",
+      "category": "01 光源选型",
+      "topic": "萤火灯板元件规格"
+    }
+  ],
+  "versions": []
+}
