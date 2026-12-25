@@ -5,6 +5,9 @@
   "archive_unmatched": false,
   "originals": [],
   "min_age": 180,
+  "layout": "{project}/{category}/{date} {topic}",
+  "date_format": "%y%m%d",
+  "retention_days": 30,
   "rules": [
     {
       "pattern": "*海风*",

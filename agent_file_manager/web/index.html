@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent File Manager · 文件自动化管理</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head><body>
+<header><div class="frame bar">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#075e51"/><path d="m8 25 8.4-15a1.8 1.8 0 0 1 3.2 0L28 25" stroke="#a3f4cf" stroke-width="3.6" fill="none" stroke-linecap="round"/><circle fill="white" cx="18" cy="23" r="2.7"/></svg>Agent File Manager</div>
+<nav aria-label="管理面板">
+<button data-tab="config" aria-current="page"><i data-icon="tune"></i>归档设置</button>
+<button data-tab="plan"><i data-icon="scan"></i>整理预览</button>
+<button data-tab="space"><i data-icon="disc"></i>磁盘空间</button>
+<button data-tab="schedule"><i data-icon="clock"></i>每日任务</button>
+</nav>
+<div class="right"><span class="local"><i></i><span id="mode">本机运行</span></span>
+<button id="quit" class="icon" title="关闭本地服务" aria-label="关闭本地服务"><i data-icon="power"></i></button></div>
+</div></header>
+<main class="frame">
+<div id="notice" hidden role="alert"></div>
+<section id="config">
+<div class="intro"><div><h1>归档设置</h1><p id="intro">选择要整理的文件夹，按项目建立归档规则。</p></div>
+<div class="actions"><button id="reload" class="light"><i data-icon="refresh"></i>重新载入</button><button id="save" class="primary"><i data-icon="save"></i>保存配置</button></div></div>
+<form id="editor">
+<div class="grid">
+<article class="paths">
+<h2><i data-icon="folder"></i>文件位置</h2>
+<div id="locations"></div>
+<p class="hint">三个目录需位于同一本地卷且互不嵌套。仅整理来源目录第一层的文件。</p>
+</article>
+<article class="tree">
+<div class="line"><h2><i data-icon="branch"></i>目录预览</h2><span class="pill" id="level"></span></div>
+<div id="tree" aria-live="polite"></div>
+<p id="treeNote"></p>
+</article>
+</div>
+<article class="rules">
+<div class="line"><h2><i data-icon="stack"></i>项目规则 <span id="count"></span></h2>
+<button type="button" id="add" class="accent"><i data-icon="plus"></i>添加规则</button></div>
+<div class="rule inputs-head" aria-hidden="true"><span>文件名匹配</span><span>项目</span><span>分类</span><span>内容简述</span></div>
+<div id="rows"></div>
+<div id="noRules" hidden><span id="emptyRules">当前没有规则，文件会保留原位。</span><button class="text" type="button" id="example">填入两条示例</button></div>
+<p class="hint">用 * 代表任意字符。选择一行可预览它的归档路径。未匹配和匹配冲突的文件默认保留原位。</p>
+</article>
+<article class="naming">
+<h2><i data-icon="tune"></i>目录命名与保留期</h2>
+<div class="options">
+<label>目录层级<select id="preset">
+<option value="{project}/{category}/{date} {topic}">四级 · 项目 / 分类 / 日期 简述</option>
+<option value="{project}/{date} {topic}">三级 · 项目 / 日期 简述</option>
+<option value="{project}/{category}/{date}/{topic}">五级 · 项目 / 分类 / 日期 / 简述</option>
+<option value="custom">自定义模板</option></select></label>
+<label>日期格式<select id="date_format"><option value="%y%m%d">YYMMDD</option><option value="%Y%m%d">YYYYMMDD</option><option value="%Y-%m-%d">YYYY-MM-DD</option><option value="%Y.%m.%d">YYYY.MM.DD</option><option value="%y-%m-%d">YY-MM-DD</option></select></label>
+<label>跳过最近写入（秒）<input required type="number" id="min_age" min="0"></label>
+<label>副本保留（天）<input required type="number" min="0" max="3650" id="retention_days"></label>
+</div>
+<label id="custom" hidden>路径模板<input id="layout" required><span class="hint">以 {project}/ 开头，包含 {date} 与 {topic}，可选 {category}。每个字段只用一次。</span></label>
+<label class="check"><input type="checkbox" id="archive_unmatched">允许未匹配或冲突文件进入待归类与去重流程</label>
+<details><summary>可信原件目录</summary><label>每行一个长期可用的绝对路径<textarea id="originals" rows="3"></textarea></label><p class="hint">若内容一致，会创建指向交付原件的符号链接。通过链接编辑会修改原件。</p></details>
+</article>
+<div class="bottom"><span id="saved" role="status"></span><div class="actions"><button type="submit" class="primary">保存并查看预览<i data-icon="arrow"></i></button></div></div>
+</form>
+</section>
+<section id="plan" hidden>
+<div class="intro"><div><h1>整理预览</h1><p>先核对归档去向和跳过的文件，确认后再执行。</p></div>
+<div class="actions"><button class="light" id="replan"><i data-icon="refresh"></i>重新预览</button><button class="primary" id="apply" disabled>执行整理</button></div></div>
+<div id="receipt" class="banner" hidden><span id="receiptText"></span><button class="light" id="undo">检查并撤回</button></div>
+<div id="planResult"></div>
+</section>
+<section id="space" hidden>
+<div class="intro"><div><h1>磁盘空间</h1><p>查看本地卷和恢复区的占用，核对可安全移出的重复副本。</p></div>
+<div class="actions"><button class="light" id="refreshSpace"><i data-icon="refresh"></i>刷新统计</button><button class="primary" id="clean" disabled>核对清理</button></div></div>
+<div id="storage"></div>
+</section>
+<section id="schedule" hidden>
+<div class="intro"><div><h1>每日任务</h1><p>使用 macOS 本机调度，不依赖云端服务。</p></div></div>
+<article class="job">
+<div class="line"><h2><i data-icon="clock"></i>定时整理</h2><span class="pill" id="jobStatus">未启用</span></div>
+<p id="scheduleHint"></p>
+<div class="options">
+<label>本机时间<input type="time" id="at" value="09:00" required></label>
+<label>运行方式<select id="jobMode"><option value="preview">只生成预览</option><option value="apply">按已确认规则整理</option></select></label>
+</div>
+<p class="hint">自动整理仅应用已核对的匹配规则。配置变更需重新启用。定时任务不会清理恢复区。</p>
+<button class="primary" id="toggleJob" disabled>启用每日任务</button>
+<div id="last"></div>
+</article>
+</section>
+<footer><span id="version"></span><span>仅本机访问 · 空闲 30 分钟后关闭</span></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dialog" aria-labelledby="question"><form method="dialog">
+<h2 id="question"></h2><p id="reason"></p><div class="actions"><button value="cancel" class="light" autofocus>取消</button><button id="accept" value="ok" class="primary">确认</button></div>
+</form></dialog>
+</body></html>

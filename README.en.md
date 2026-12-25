@@ -4,9 +4,23 @@
 
 Organize downloaded models, drawings and documents by project on macOS. Keep the old filenames as links to the same original. Undo a batch if you change your mind.
 
-**macOS · Python 3.9+ · Standard library only · Local execution · v0.1.0**
+**macOS · Python 3.9+ · Standard library only · Local execution · v0.2.0**
 
-![56-second illustrated walkthrough of duplicate detection, project folders and undo, with Chinese captions](docs/demo.gif)
+![Local settings, editable project rules and folder preview](docs/panel.png)
+
+## Start on a Mac
+
+Extract the complete project. The panel uses the system browser, a temporary loopback address and Chinese labels. It requires Python 3.9+ with no third-party packages.
+
+- Double-click **试用演示.command** to try the panel with temporary sample data. Scheduling and Trash operations are disabled in the demo.
+- Open **Agent File Manager.command** to configure your own folders. Save rules, review destinations, then confirm the plan. Keep the terminal open. The power button stops the local service. Keep the session URL private.
+- Double-click **install.command** to install or upgrade for the current user. Open the launcher in your home Applications folder or run `~/.local/bin/afm ui`. Use `~/.local/bin/afm doctor` to verify or `~/.local/bin/afm uninstall` to remove the program and keep your data.
+
+You can pick Downloads, Desktop or another source. Each profile has one incoming folder. The default layout is `{project}/{category}/{date} {topic}`. Choose a preset or edit `layout` and `date_format` in the panel. Existing archives are not reorganized when you edit the template.
+
+The **磁盘空间** tab and `space` command report logical sizes. Only verified duplicate copies older than the retention period (30 days by default) qualify for manual transfer to Trash. Trashed files still consume space. Restore them to their exact paths before undo. Emptying Trash prevents a complete undo of the affected batch and may block earlier batches.
+
+The **每日任务** tab is opt-in after installation. Use `~/.local/bin/afm schedule-on --at 09:00` for preview-only scheduling. Disable with `~/.local/bin/afm schedule-off`. Explicit apply mode checks the approved policy and pauses on changes. It never cleans the recovery area. Avoid running two organizers on the same directory.
 
 ## Try a disposable example
 
@@ -49,7 +63,7 @@ After an interruption, run `python3 -B -m agent_file_manager pending`. For each 
 
 ## What gets organized
 
-- Only standalone files directly inside the incoming directory are eligible. The hierarchy is archive root / numbered project / numbered category / `YYMMDD topic`. Dates use creation time if available, otherwise modification time, in UTC+8.
+- Only standalone files directly inside the incoming directory are eligible. The default hierarchy is archive root / numbered project / numbered category / `YYMMDD topic`. Dates use creation time if available, otherwise modification time, in UTC+8.
 - Rules use case-insensitive filename globs. Directory names for project and category begin with two digits and a space. Keep `archive_unmatched` false to leave unmatched or ambiguous files in place. Explicitly enabling it moves them into the review area.
 - Within a classification, candidates are checked by size, SHA-256 and byte comparison, regardless of filename or extension. The tool can reuse a previously indexed file or an identical file under a trusted `originals` directory. Cross-category matches require review.
 - Version numbers only suggest relationships. Retiring an older revision requires a configured project, category, exact older and final hashes, a reason and a uniquely verified final file. There is no CAD dependency analysis.

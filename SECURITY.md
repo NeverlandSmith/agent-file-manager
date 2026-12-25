@@ -19,3 +19,9 @@
 Stop other writers and preserve the original files, configuration and recovery directory. Use the read-only checks before any recovery attempt. If a check detects a conflict, preserve both files.
 
 Use **Report a vulnerability** under Security when enabled. Otherwise open a minimal issue asking for a private reporting channel, without posting sensitive details. Privately provide the version, OS and a synthetic reproducer. Never publish real paths, logs, receipts, documents or screenshots. Use trusted local directories and independent backups. A cloud sync client can still upload files stored in its folders. Links open the originals, and the recovery area may still be in use.
+
+## 本机面板
+
+面板仅绑定 127.0.0.1。启动地址含会话密钥，请勿把终端截图、地址和配置备份粘贴到 Issue。关闭浏览器标签不会立即退出服务。请用面板右上角的电源按钮或终端 Control-C 关闭，空闲 30 分钟后服务也会退出。不要把服务端口映射到网络。
+
+The panel listens only on loopback. Keep its session URL private, do not forward the port, and use the power button or Control-C to stop the service. Idle sessions expire after 30 minutes.

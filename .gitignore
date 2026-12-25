@@ -59,3 +59,8 @@ Agent File Manager Recovery/
 *.sldprt
 *.heic
 *.jpeg
+!/install.command
+!/Agent File Manager.command
+!/试用演示.command
+!docs/panel.png
+!/agent_file_manager/web/index.html

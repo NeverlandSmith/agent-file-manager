@@ -51,22 +51,37 @@ def init_config(path, *, defaults=False):
     path = Path(path).expanduser().absolute()
     if os.path.lexists(path):
         raise FileExistsError(f"配置位置已被占用，未覆盖 {path}")
-    raw = {"downloads": "~/Downloads", "archive": "~/Documents/Agent File Manager",
-           "recovery": "~/Documents/Agent File Manager Recovery", "archive_unmatched": False,
-           "originals": [], "min_age": 180, "rules": [], "versions": []}
+    raw = defaults_for_user()
     if not defaults:
         try:
             _customize(raw)
         except (EOFError, KeyboardInterrupt):
             raise ValueError("已取消，未创建配置") from None
     validate(raw, path)
+    publish(path, raw)
+    return {"config": str(path), "rules": len(raw["rules"]), "archive_unmatched": False}
+
+
+def defaults_for_user():
+    return {"downloads": "~/Downloads", "archive": "~/Documents/Agent File Manager",
+           "recovery": "~/Documents/Agent File Manager Recovery", "archive_unmatched": False,
+           "originals": [], "min_age": 180, "rules": [], "versions": []}
+
+
+def publish(path, raw, *, replace=False):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     # The temporary file is private (0600) and on the same volume. Linking it
     # atomically refuses a second writer that appeared during the prompts.
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent) as temp:
-        json.dump(raw, temp, ensure_ascii=False, indent=2)
-        temp.write("\n")
-        temp.flush()
-        os.fsync(temp.fileno())
-        os.link(temp.name, path)
-    return {"config": str(path), "rules": len(raw["rules"]), "archive_unmatched": False}
+    temp = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False)
+    try:
+        with temp:
+            json.dump(raw, temp, ensure_ascii=False, indent=2)
+            temp.write("\n")
+            temp.flush()
+            os.fsync(temp.fileno())
+        if replace:
+            os.replace(temp.name, path)
+        else:
+            os.link(temp.name, path)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)

@@ -1,5 +1,14 @@
 # 更新记录 · Changelog
 
+## v0.2.0 · 待发布
+
+- 支持用户级离线安装、升级、检查、卸载和免安装的隔离演示。
+- 本地浏览器面板支持编辑规则、目录层级和日期格式，预览、执行并撤回整理。
+- 新增磁盘统计和恢复区保留期。仅手动确认后将核验通过的重复副本移入废纸篓。
+- 新增可选的本机每日任务。默认不启用，启用时默认只生成预览。
+
+This version adds an offline installer, a local settings panel, configurable folder layouts, disk usage and reviewed transfers to Trash. Scheduling is optional and defaults to preview mode.
+
 ## v0.1.0 · 首个正式版 · 2026-12-25
 
 - 使用本地规则按项目、分类和日期归档，支持交互配置。未匹配和匹配冲突的文件默认保留原位。

@@ -3,7 +3,13 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
+
+
+DEFAULT_LAYOUT = "{project}/{category}/{date} {topic}"
+DATES = ("%y%m%d", "%Y%m%d", "%Y-%m-%d", "%Y.%m.%d", "%y-%m-%d")
+FIELDS = ("project", "category", "date", "topic")
 
 
 @dataclass(frozen=True)
@@ -16,6 +22,12 @@ class Config:
     rules: list
     versions: list
     archive_unmatched: bool = False
+    layout: str = DEFAULT_LAYOUT
+    date_format: str = DATES[0]
+    retention_days: int = 30
+
+    def folders(self, project, category, topic, dt):
+        return folders(self.layout, project, category, topic, dt.strftime(self.date_format))
 
     @property
     def csv(self):
@@ -34,6 +46,33 @@ def component(value, numbered=False):
             or (numbered and not re.fullmatch(r"[0-9]{2} \S.*", value))):
         raise ValueError(f"无效的目录名称或规则值 {value!r}")
     return value
+
+
+def folders(layout, project, category, topic, date):
+    """Substitute known fields once. Each result must be a single safe component."""
+    values = dict(project=project, category=category, topic=topic, date=date)
+    return tuple(component(re.sub(r"\{([a-z]+)\}", lambda m: values[m[1]], piece))
+                 for piece in layout.split("/"))
+
+
+def naming(raw):
+    layout = raw.get("layout", DEFAULT_LAYOUT)
+    date_format = raw.get("date_format", DATES[0])
+    days = raw.get("retention_days", 30)
+    if type(days) is not int or not 0 <= days <= 3650:
+        raise ValueError("retention_days 须为 0 到 3650 的整数")
+    if date_format not in DATES:
+        raise ValueError("不支持的日期格式")
+    if not isinstance(layout, str) or not 2 <= len(layout.split("/")) <= 5:
+        raise ValueError("目录模板需要 2 到 5 层，以 / 分隔")
+    tokens = re.findall(r"\{([a-z]+)\}", layout)
+    rest = re.sub(r"\{[a-z]+\}", "", layout)
+    if (not layout.startswith("{project}/") or set(tokens) - set(FIELDS)
+            or len(tokens) != len(set(tokens)) or not {"date", "topic"}.issubset(tokens)
+            or "{" in rest or "}" in rest):
+        raise ValueError("模板须以 {project}/ 开头，包含 {date}、{topic}，可选 {category}，各字段仅一次")
+    folders(layout, "01 示例", "01 设计", "样机", "2026-01-01")
+    return layout, date_format, days
 
 
 def root(value):
@@ -60,8 +99,9 @@ def _directory_key(path):
 def validate(raw, path):
     """Use the same checks for an existing policy and before creating one."""
     expected = {"downloads", "archive", "recovery", "originals", "min_age", "rules", "versions"}
-    if not isinstance(raw, dict) or set(raw) - {"archive_unmatched"} != expected:
+    if not isinstance(raw, dict) or set(raw) - {"archive_unmatched", "layout", "date_format", "retention_days"} != expected:
         raise ValueError("配置字段不完整或未知，请与示例配置核对")
+    layout, date_format, days = naming(raw)
     archive_unmatched = raw.get("archive_unmatched", False)
     if type(archive_unmatched) is not bool:
         raise ValueError("archive_unmatched 应为 true 或 false")
@@ -84,11 +124,17 @@ def validate(raw, path):
     for p in [d, *originals]:
         if not p.is_dir():
             raise ValueError(f"缺少输入目录 {p}")
+    for target in (a, r):
+        parent = next(p for p in (target, *target.parents) if p.exists())
+        if not parent.is_dir() or parent.stat().st_dev != d.stat().st_dev:
+            raise ValueError("来源、归档和恢复目录必须位于同一卷的可用目录中")
     for item in raw["rules"]:
         if not isinstance(item, dict) or set(item) != {"pattern", "project", "category", "topic"}:
             raise ValueError("分类规则字段错误")
         for k, v in item.items():
             component(v, k in ("project", "category"))
+        folders(layout, item["project"], item["category"], item["topic"],
+                date(2000, 1, 1).strftime(date_format))
     seen = set()
     for item in raw["versions"]:
         if not isinstance(item, dict) or set(item) != {"project", "category", "older", "final", "reason"}:
@@ -104,4 +150,4 @@ def validate(raw, path):
     if seen.intersection(v["final"] for v in raw["versions"]):
         raise ValueError("版本冲突，请将每个旧版直接指向最终版")
     return Config(d, a, r, originals, raw["min_age"], raw["rules"], raw["versions"],
-                  archive_unmatched)
+                  archive_unmatched, layout, date_format, days)

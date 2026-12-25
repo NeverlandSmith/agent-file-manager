@@ -184,8 +184,8 @@ def make_plan(cfg):
                             "keeper": str(target), "date": date, "project": row[0],
                             "category": row[1]})
             continue
-        base = cfg.archive / project / category
-        initial = dt.strftime("%y%m%d ") + topic
+        *parents, initial = cfg.folders(project, category, topic, dt)
+        base = cfg.archive.joinpath(*parents)
         folder = initial
         counter = 1
         while True:

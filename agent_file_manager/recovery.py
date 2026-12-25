@@ -104,6 +104,14 @@ def restore(cfg, batch, check_only=True):
         if _present(folder / "undo-started.json"):
             return finish(cfg, folder, check_only)
         require(events == _intents(folder), "批次记录不一致")
+        # Trash only holds verified duplicates. Reinstating the same file at
+        # the recorded path lets the original inverse checks run unchanged.
+        if any(folder.glob("trash-*.json")):
+            for event in events:
+                if event["op"] == "move":
+                    saved = Path(event["to"])
+                    if saved.parent == folder / "重复副本" and not os.path.lexists(saved):
+                        raise RuntimeError(f"请先从废纸篓放回批次副本，再检查撤回。{saved}")
         reverse(cfg, folder, events, check_only=True)
         if not check_only:
             save(folder / "undo-started.json", {"status": "撤回中"})
